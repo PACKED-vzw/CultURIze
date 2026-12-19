@@ -56,7 +56,8 @@ export async function validate(request: ActionRequest) {
         // set the start of the transformation
         toggleTransformation(true);
 
-        log.info(`Request Data: ${JSON.stringify(request)}`);
+        // dumpData leaves out the user, whose token may not end up in the log
+        log.info(`Request Data: ${JSON.stringify(request.dumpData())}`);
         // Check the request for incorrect input
         notifyStep("Checking input parameters");
         if (!checkRequestInput(request)) {

@@ -9,11 +9,11 @@ describe("Release", () => {
     it("retrieve version info", async () => {
         const octokit = new octo.Octokit();
 
-        const mock = sinon.mock(octokit.repos).expects("getLatestRelease");
-        mock
+        const mock = sinon.mock(octokit.repos);
+        mock.expects("getLatestRelease")
+        .once()
         .withArgs({ owner: "PACKED-vzw", repo: "CultURIze"})
         .returns({ data: { tag_name: "v1.2.3" } });
-        mock.once();
 
         const version = await getLatestRelease(octokit);
 

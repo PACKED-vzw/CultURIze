@@ -185,7 +185,7 @@
         ipc.send("request-logout", "Couldn't retrieve the user information.")
     else {
         userAvatar.setAttribute("src", user.avatarURL)
-        userName.innerHTML = user.userName
+        userName.textContent = user.userName
     }
 
     function disableLogout() {
@@ -218,18 +218,21 @@
         ipc.send('hard-reset');
     }
 
-    function showFeedback(str, secondLine="", path="") {
-        if (feedbackDiv.style.visibility === 'hidden') {
-            feedbackDiv.style.visibility = 'visible';
-        }
-        if (secondLine != "") {
-            feedback.innerHTML = str + '<br>' + secondLine;
-            document.getElementById("report").onclick = async function(event) {
+    // Messages and paths are not trusted, never insert them as HTML
+    function showFeedback(str, reportPath="") {
+        feedbackDiv.style.visibility = 'visible';
+        feedback.textContent = str;
+        if (reportPath !== "") {
+            const link = document.createElement('a');
+            link.id = 'report';
+            link.href = '#';
+            link.title = reportPath;
+            link.textContent = 'Report';
+            link.onclick = async function(event) {
                 event.preventDefault();
-                await electron.shell.openPath(path);
+                await electron.shell.openPath(reportPath);
             }
-        } else {
-            feedback.innerHTML = str;
+            feedback.append(document.createElement('br'), link, ' saved in CSV file directory');
         }
     }
 
@@ -322,7 +325,7 @@
         if (result.successful == true) {
             let total = result.numLinesAccepted + result.numLinesRejected;
             showFeedback('Done! Checked ' + total + ' rows and found ' + result.numLinesRejected + ' errors.',
-                '<a href="' + result.reportPath +'" title="' + result.reportPath + '" id="report">Report</a> saved in CSV file directory', result.reportPath)
+                result.reportPath)
         } else {
             if (!result.aborted) {
                 showFeedback(result.error);
@@ -335,7 +338,7 @@
     ipc.on('publish-done', (event, result) => {
         if (result.successful == true) {
             showFeedback('Upload successful! (' + result.numLinesAccepted + ' rows used, ' + result.numLinesRejected + ' rejected)',
-                '<a href="' + result.reportPath +'" title="' + result.reportPath + '" id="report">Report</a> saved in CSV file directory', result.reportPath)
+                result.reportPath)
         } else {
             showFeedback(result.error)
         }
@@ -356,7 +359,7 @@
         for (let i=0; i<data.length; i++) {
             let row = data[i];
             let item = document.createElement("p");
-            item.innerHTML = row.filename + " - " + row.timestamp;
+            item.textContent = row.filename + " - " + row.timestamp;
             item.onclick = function() {showHistory(i);};
             
             historyItems.appendChild(item);

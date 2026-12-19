@@ -38,7 +38,7 @@ Check out [the wiki](https://github.com/PACKED-vzw/CultURIze/wiki).
 
 #### Requirements
 
-* [Node.js LTS](https://nodejs.org/en/)
+* [Node.js LTS](https://nodejs.org/en/), version 22.12 or newer
 * [npm](https://www.npmjs.com/get-npm) is normally distributed with Node.js, which means that when you download Node.js, you automatically get npm installed on your computer. You can update npm to the latest version with `npm install npm@latest -g`
 
 #### Build from source
@@ -62,6 +62,18 @@ Check out [the wiki](https://github.com/PACKED-vzw/CultURIze/wiki).
     ```
 
 4. Consult [the wiki](https://github.com/PACKED-vzw/CultURIze/wiki) before using CultURIze
+
+#### Tests
+
+```bash
+npm run lint
+npm run test:unit   # needs git
+npm run test:e2e    # drives the real application, needs a display
+npm test            # both
+```
+
+The tests never contact GitHub: the API is faked and git pushes to a local repository. On a machine
+without a display, run `xvfb-run -a npm test`.
 
 #### Contributing
 

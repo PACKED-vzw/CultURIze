@@ -2,7 +2,7 @@
  * @file This file contains the csv parsing functionality
  */
 
-import * as csv_parser from "csv-parse";
+import { parse } from "csv-parse";
 import * as fs from "fs";
 
 import { CSVRow } from "./../../common/Objects/CSVRow";
@@ -50,7 +50,7 @@ export async function createArrayFromCSV(filepath: string,
 
         // Create the parser instance
         // See all options at http://csv.adaltas.com/parse/#parser-options
-        const parser = csv_parser(
+        const parser = parse(
             {
                 delimiter: [",", ";"],
                 // Set columns to true, which makes the parser treat

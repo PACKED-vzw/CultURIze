@@ -27,8 +27,8 @@ describe("Converter", () => {
         CSVRow.count = 0;
         const row = CSVRow.createRow(rowData);
 
-        const pmock = sinon.mock(parser).expects("createArrayFromCSV");
-        pmock.returns([row]);
+        const pmock = sinon.mock(parser);
+        pmock.expects("createArrayFromCSV").returns([row]);
 
         class MockApache {
             private args: CSVRow[];

@@ -85,7 +85,8 @@ export async function publish(request: ActionRequest, repoDetails: RepoDetails,
         // set the start of the transformation
         toggleTransformation(true);
 
-        log.info(`Request Data: ${JSON.stringify(request)}`);
+        // dumpData leaves out the user, whose token may not end up in the log
+        log.info(`Request Data: ${JSON.stringify(request.dumpData())}`);
         // Check the request for incorrect input
         notifyStep("Checking input");
         if (!checkRequestInput(request)) {
@@ -113,15 +114,12 @@ export async function publish(request: ActionRequest, repoDetails: RepoDetails,
         // Case-insensitive comparison
         const isOwnerOfRepo = (repoDetails.getOwner().toUpperCase() === user.userName.toUpperCase());
 
-        // The URL of the repo that we're going to clone/manage.
-        let repoURL: string;
-
         // Here, depending on if the user's the owner of the repo he wants
         // to send the .htaccess to, we'll either do a direct push to his repo
         // or fork the repo so we can make a pull request later.
 
-        // If the current user owns the repo
-        repoURL = request.repoUrl;
+        // The URL of the repo that we're going to clone/manage.
+        const repoURL = request.repoUrl;
         if (isOwnerOfRepo) {
             notifyStep(`${user.userName} owns ${request.repoUrl}`);
         } else {

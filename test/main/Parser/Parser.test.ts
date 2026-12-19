@@ -2,7 +2,7 @@ import { expect } from "chai";
 import { CSVRow } from "./../../../src/common/Objects/CSVRow";
 import { createArrayFromCSV } from "./../../../src/main/Parser/Parser";
 
-import * as fs from "fs";
+import fs = require("fs");
 import * as sinon from "sinon";
 
 describe("Parser", () => {
@@ -13,7 +13,6 @@ describe("Parser", () => {
         let csvContent: string = "";
         const stub = sinon.stub(fs, "readFileSync").returns(csvContent);
         let result: CSVRow[]  = null;
-        console.log("here");
         try {
             result = await createArrayFromCSV("filepath",
                                               (row: CSVRow) => { numAccepted++; },

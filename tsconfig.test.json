@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node", "mocha"],
+    "rootDir": ".",
+    "outDir": "build-test"
+  },
+  "include": [
+    "src/**/*",
+    "test/**/*"
+  ]
+}

@@ -2,9 +2,10 @@
  * @file This file contains the CSVRow object
  */
 
-import got, { Got } from "got";
+import got from "got";
 
 import { CSVConf, HTAccessConf } from "./../../culturize.conf";
+import { escapeHTML } from "./../Sanitize";
 
 const validUrl = require("valid-url");
 
@@ -160,7 +161,7 @@ export class CSVRow {
         try {
             this.urlChecked = true;
             const result = await got(this.url,
-                                     {method: "HEAD", throwHttpErrors: false, timeout: 2000,
+                                     {method: "HEAD", throwHttpErrors: false, timeout: {request: 2000},
                                         https: {rejectUnauthorized: false }});
             if (result.statusCode !== 200) {
                 this.urlWorking = false;
@@ -180,38 +181,43 @@ export class CSVRow {
      * @returns HTML string for a table row
      */
     public createHTMLRow(): string {
+        const enabled = escapeHTML(this.enabled);
+        const docType = escapeHTML(this.docType);
+        const pid = escapeHTML(this.pid);
+        const url = escapeHTML(this.url);
+
         let enabledCel: string;
         if (this.error.indexOf("E05") !== -1) {
-            enabledCel = `<td class="error" title="not 0 or 1">${this.enabled}</td>`;
+            enabledCel = `<td class="error" title="not 0 or 1">${enabled}</td>`;
         } else {
-            enabledCel = `<td>${this.enabled}</td>`;
+            enabledCel = `<td>${enabled}</td>`;
         }
 
         let doctypeCel: string;
         if (this.error.indexOf("E02") !== -1) {
-            doctypeCel = `<td class="error" title="Invalid characters">${this.docType}</td>`;
+            doctypeCel = `<td class="error" title="Invalid characters">${docType}</td>`;
         } else if (this.error.indexOf("E03") !== -1) {
-            doctypeCel = `<td class="error" title="No document type specified">${this.docType}</td>`;
+            doctypeCel = `<td class="error" title="No document type specified">${docType}</td>`;
         } else {
-            doctypeCel = `<td>${this.docType}</td>`;
+            doctypeCel = `<td>${docType}</td>`;
         }
 
         let pidCel: string;
         if (this.error.indexOf("E01") !== -1) {
-            pidCel = `<td class="error" title="Invalid characters">${this.pid}</td>`;
+            pidCel = `<td class="error" title="Invalid characters">${pid}</td>`;
         } else {
-            pidCel = `<td>${this.pid}</td>`;
+            pidCel = `<td>${pid}</td>`;
         }
 
         let urlCel: string;
         if (this.error.indexOf("E04") !== -1) {
             if (this.url === "") {
-                urlCel = `<td class="error" title="${this.url}">no URL</td>`;
+                urlCel = `<td class="error" title="${url}">no URL</td>`;
             } else {
-                urlCel = `<td class="error" title="${this.url}">invalid URL</td>`;
+                urlCel = `<td class="error" title="${url}">invalid URL</td>`;
             }
         } else {
-            urlCel = `<td title="${this.url}">valid URL</td>`;
+            urlCel = `<td title="${url}">valid URL</td>`;
         }
 
         let urlCheckCel: string;

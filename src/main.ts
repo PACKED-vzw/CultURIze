@@ -3,11 +3,12 @@
  * the main process.
  */
 import { Octokit } from "@octokit/rest";
-import { app, BrowserWindow, dialog, globalShortcut, ipcMain } from "electron";
+import { app, BrowserWindow, dialog, ipcMain, IpcMainEvent } from "electron";
 import { Action, ActionRequest, Target } from "./common/Objects/ActionRequest";
 import { RepoDetails } from "./common/Objects/RepoDetails";
 import { User } from "./common/Objects/User";
 import { Version } from "./common/Objects/Version";
+import { redactCredentials } from "./common/Sanitize";
 import { publish } from "./main/Actions/Publishing";
 import { validate } from "./main/Actions/Validating";
 import { getUserInfo } from "./main/Api/GithubUser";
@@ -20,8 +21,18 @@ import { PublishFormDefaults } from "./culturize.conf";
 import log = require("electron-log");
 import fs = require("fs");
 import path = require("path");
-const rimraf = require("rimraf");
 remoteMain.initialize();
+
+// git URLs contain the token of the user, never log it
+log.hooks.push((message) => {
+    message.data = message.data.map((item) => {
+        if (item instanceof Error) {
+            return redactCredentials(item.stack || String(item));
+        }
+        return typeof item === "string" ? redactCredentials(item) : item;
+    });
+    return message;
+});
 
 
 /**
@@ -179,7 +190,7 @@ function passInputHistory() {
     }
 }
 
-ipcMain.on("validate-token", (event: Event, token: string) => {
+ipcMain.on("validate-token", (event: IpcMainEvent, token: string) => {
     log.info("validate a github pa token");
     validateToken(token);
 });
@@ -210,7 +221,13 @@ ipcMain.on("hard-reset", () => {
 
     // removes the repositories
     const workingDir = app.getPath("userData") + "/culturize/repo";
-    rimraf(workingDir, () => { log.info(`Folder repo deleted ${workingDir}`); });
+    fs.rm(workingDir, {recursive: true, force: true, maxRetries: 3}, (error) => {
+        if (error) {
+            log.error(`Failed to delete folder repo ${workingDir}: ${error}`);
+        } else {
+            log.info(`Folder repo deleted ${workingDir}`);
+        }
+    });
 });
 
 function writeSettings() {
@@ -288,7 +305,7 @@ function saveInputSettings(request: ActionRequest) {
  * If the user is not valid, authError is called and a error is logged to the console
  * using console.error()
  */
-ipcMain.on("request-action", async (event: Event, request: ActionRequest) => {
+ipcMain.on("request-action", async (event: IpcMainEvent, request: ActionRequest) => {
     // If the current logged in user is valid, proceed.
     log.info("Current user is valid, calling publish().");
     // Complete the request with the user

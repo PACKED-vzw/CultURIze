@@ -5,7 +5,7 @@ import log = require("electron-log");
 import fs = require("fs");
 import GitUrlParse = require("git-url-parse");
 import path = require("path");
-import simpleGit, {ResetMode, SimpleGit} from "simple-git";
+import { ResetMode, simpleGit } from "simple-git";
 import { User } from "./../../common/Objects/User";
 
 

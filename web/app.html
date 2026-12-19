@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://avatars.githubusercontent.com; font-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'">
+    <meta name="referrer" content="no-referrer">
+    <link rel="stylesheet" href="css/reset.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/web.css">
+    <link rel="icon" href="assets/logo-culturize-klein.png">
+    <title>Culturize</title>
+</head>
+
+<body class="app-page">
+    <nav class="profile-div">
+        <div class="profile">
+            <div class="profile-info"> <img class="pf-pic" id="p-avatar" width="60" alt="">
+                <p class="pf-name" id="p-username"></p>
+            </div>
+            <div class="pf-menu-right">
+                <a class="button-menu" id="docs" href="https://github.com/packed-vzw/Culturize/wiki" target="_blank"
+                    rel="noopener">Manual</a>
+                <button class="button-menu" id="hard-reset">Reset <span class="tooltiptext">Forgets the history
+                        and the token</span> </button>
+                <button class="button-menu" id="logout">Log out</button>
+            </div>
+        </div>
+    </nav>
+    <div class="main-div">
+        <form class="kader" id="form">
+            <div class="formrow"> <span class="label-info">
+                    <span class="p-form">CSV file*</span>
+                    <button class="info" type="button">? <span class="tooltiptext">Choose the CSV in which you defined
+                            your persistent identifiers. See <a
+                                href="https://github.com/PACKED-vzw/CultURIze/wiki/Create-a-Spreadsheet"
+                                target="_blank" rel="noopener">our documentation</a> for more information
+                        </span> </button>
+                </span>
+                <input class="input-form" type="text" id="csvpath" readonly required>
+                <input type="file" id="csvfile" accept=".csv,text/csv" hidden>
+                <button class="choose-csv" type="button" id="choose"> Choose </button>
+            </div>
+            <div class="formrow"> <span class="label-info">
+                    <span class="p-form">Subdirectory*</span>
+                    <button class="info" type="button">? <span class="tooltiptext">The name of the folder in which the
+                            file of the persistent identifiers
+                            should be uploaded, e.g. the name of your museum, the name of the collection, etc.
+                        </span> </button>
+                </span>
+                <input class="input-form" type="text" id="subdir" required> </div>
+            <div class="formrow"> <span class="label-info">
+                    <span class="p-form">Upload to*</span>
+                    <button class="info" type="button">? <span class="tooltiptext">This is the URL of the GitHub
+                            repository to which the
+                            file of the persistent identifiers should be uploaded, e.g.
+                            https://github.com/PACKED-vzw/CultURIze
+                        </span> </button>
+                </span>
+                <input class="input-form" type="url" id="github" required> </div>
+            <div class="formrow"> <span class="label-info">
+                    <span class="p-form">Webserver*</span>
+                    <button class="info" type="button">? <span class="tooltiptext">Select the type of webserver that
+                            you'll be using
+                        </span> </button>
+                </span> <span class="input-form radio-group">
+                    <span class="p-form server">
+                        <input type="radio" name="server" id="apache" value="apache" checked required><label
+                            for="apache">Apache</label>
+                    </span> <span class="p-form server">
+                        <input type="radio" name="server" id="nginx" value="nginx"><label for="nginx">Nginx</label>
+                    </span> </span>
+            </div>
+            <div id="opts_more" class="hidden-options">
+                <div class="formrow"> <span class="label-info">
+                        <span class="p-form">Branch </span>
+                        <button class="info" type="button">? <span class="tooltiptext">The branch on your GitHub
+                                repository to which the
+                                file of the persistent identifiers should be uploaded
+                            </span> </button>
+                    </span>
+                    <input class="input-form" type="text" id="branch" required> </div>
+                <div class="formrow"> <span class="label-info">
+                        <span class="p-form">Commit message </span>
+                        <button class="info" type="button">? <span class="tooltiptext">A message that documents the
+                                upload to the GitHub repository</span> </button>
+                    </span>
+                    <input class="input-form" id="commit_msg" type="text" required> </div>
+                <div class="formrow"> <span class="label-info">
+                        <span class="p-form">No subdirectory </span>
+                        <button class="info" type="button">? <span class="tooltiptext">It's very dangerous otherwise!
+                            </span> </button>
+                    </span>
+                    <input class="input-form" type="checkbox" id="no-subdir"> </div>
+            </div>
+            <div class="buttons">
+                <div id="button-left">
+                    <button id="extra_button" class="button" type="button"> <span>Advanced</span> </button>
+                    &nbsp;
+                    &nbsp;
+                    &nbsp;
+                    <div id="hist-div" class="hist-container">
+                        <button id="history_button" class="button" type="button"> <span>History</span> </button>
+                        <div id="hist-items">
+                            <p>No history available</p>
+                        </div>
+                    </div>
+                </div>
+                <div id="button-right">
+                    <button id="validate_button" class="button" type="button"> <span>Validate</span> </button>
+                    &nbsp;
+                    &nbsp;
+                    &nbsp;
+                    <button id="publish_button" class="button" type="button"> <span>Upload</span> </button>
+                </div>
+            </div>
+        </form>
+        <div id="feedback-div" class="card" hidden>
+            <div id="feedback"></div>
+        </div>
+        <div id="linkcheck-div" class="card" hidden>
+            <p id="linkcheck-status"></p>
+            <p id="linkcheck-run"></p>
+            <div class="linkcheck-buttons">
+                <button id="linkcheck-install" class="button" type="button" hidden>Install link check</button>
+                <a id="linkcheck-download" class="link" href="culturize-link-check.yml"
+                    download="culturize-link-check.yml">Download the workflow file</a>
+            </div>
+        </div>
+        <div id="results-div" class="card" hidden>
+            <h2 id="results-title">CSV Validation report</h2>
+            <p id="results-summary"></p>
+            <div class="linkcheck-buttons">
+                <button id="results-toggle" class="button" type="button">Only show errors</button>
+                <a id="results-download" class="link" href="#">Download report</a>
+            </div>
+            <table id="results">
+                <thead>
+                    <tr><th>Row</th><th>Enabled</th><th>Document type</th><th>PID</th><th>URL</th><th>Affected cells</th></tr>
+                </thead>
+                <tbody id="tbody"></tbody>
+            </table>
+        </div>
+    </div>
+    <script type="module" src="js/app.js"></script>
+</body>
+
+</html>

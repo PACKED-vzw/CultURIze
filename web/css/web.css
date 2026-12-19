@@ -1,0 +1,128 @@
+/* Changes to the desktop app styles for the web page: the page scrolls, and has a few extra cards */
+
+[hidden] {
+    display: none !important;
+}
+
+.app-page .main-div {
+    position: static;
+    transform: none;
+    width: 80rem;
+    margin: 0 auto 5rem auto;
+}
+
+.app-page .kader {
+    max-height: none;
+}
+
+.hidden-options {
+    visibility: hidden;
+}
+
+a.button-menu {
+    color: black;
+    text-decoration: none;
+    font-size: 1.4rem;
+}
+
+.pf-pic:not([src]) {
+    visibility: hidden;
+}
+
+.app-page .input-form[readonly] {
+    cursor: pointer;
+}
+
+.card {
+    margin-top: 3rem;
+    background-color: #F3F4F3;
+    border-radius: 3.5rem;
+    padding: 2rem 4rem;
+    box-shadow: 0px 0px 10px rgba(142, 143, 146, 0.5);
+    font-size: 1.6rem;
+    color: #667E86;
+}
+
+.app-page #feedback-div {
+    height: auto;
+    min-height: 8rem;
+    text-align: center;
+}
+
+#feedback {
+    line-height: 1.5;
+}
+
+.card p {
+    margin: 0.5rem 0;
+    line-height: 1.4;
+}
+
+.card h2 {
+    color: #15B28E;
+    font-size: 2.4rem;
+    margin-bottom: 1rem;
+}
+
+.link {
+    color: #15B28E;
+    font-family: "montserrat-semibold", sans-serif;
+}
+
+.linkcheck-buttons {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    margin-top: 1rem;
+}
+
+.linkcheck-buttons .button {
+    height: 3.5rem;
+    padding: 1rem 2rem;
+}
+
+#results {
+    width: 100%;
+    margin-top: 1.5rem;
+    border-spacing: 0;
+    table-layout: fixed;
+    font-size: 1.3rem;
+}
+
+#results th,
+#results td {
+    border-bottom: 1px solid #8E8F92;
+    padding: 0.5rem;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+#results th:first-child,
+#results td:first-child {
+    width: 6rem;
+}
+
+#results tr.invalid td {
+    color: red;
+    font-weight: bold;
+    background-color: #efd1d1;
+}
+
+#results td.error {
+    border: 2px solid red;
+}
+
+#results.only-errors tr.valid {
+    display: none;
+}
+
+.login-page .remember {
+    display: block;
+    margin-top: 1rem;
+    font-size: 1.3rem;
+    color: #9199AA;
+}
+
+.login-page .box {
+    height: auto;
+}

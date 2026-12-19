@@ -3,7 +3,7 @@ import { defineConfig } from "eslint/config";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
-    {ignores: ["dist", "build-test", "release-builds", "node_modules"]},
+    {ignores: ["dist", "build-test", "build-web", "release-builds", "node_modules"]},
     {
         files: ["src/**/*.ts", "test/**/*.ts"],
         extends: [js.configs.recommended, ...tseslint.configs.recommended],
@@ -19,6 +19,29 @@ export default defineConfig(
             "@typescript-eslint/no-unused-vars": ["warn", {args: "none", caughtErrors: "none"}],
             "no-useless-assignment": "warn",
             "no-useless-catch": "warn",
+        },
+    },
+    {
+        // The web page and its tests
+        files: ["web/**/*.js", "scripts/**/*.mjs", "test/**/*.mjs", "test/**/*.cjs"],
+        extends: [js.configs.recommended],
+        languageOptions: {
+            globals: Object.fromEntries([
+                // browser
+                "window", "document", "location", "localStorage", "sessionStorage", "confirm", "Blob", "TextEncoder",
+                "TextDecoder", "atob", "btoa", "AbortSignal",
+                // both
+                "URL", "URLSearchParams", "fetch", "Response", "console", "setTimeout", "clearTimeout", "globalThis",
+                // node
+                "process", "Buffer", "require", "__dirname",
+                // mocha
+                "describe", "it", "before", "after", "beforeEach", "afterEach",
+            ].map((name) => [name, "readonly"])),
+        },
+        rules: {
+            "max-len": ["error", {code: 140, ignoreStrings: true, ignoreTemplateLiterals: true, ignoreUrls: true}],
+            "semi": "error",
+            "no-unused-vars": ["error", {args: "none", caughtErrors: "none"}],
         },
     },
     {

@@ -12,10 +12,15 @@
         "package-lin": "electron-packager . --overwrite --asar --platform=linux --arch=x64 --icon=static/assets/icon.ico --prune=true --ignore=^/build-test --out=release-builds",
         "package-mac": "electron-packager . --overwrite --asar --platform=darwin --arch=x64 --icon=static/assets/icon.icns --prune=true --ignore=^/build-test --out=release-builds",
         "package-mac-arm64": "electron-packager . --overwrite --asar --platform=darwin --arch=arm64 --icon=static/assets/icon.icns --prune=true --ignore=^/build-test --out=release-builds",
-        "test": "npm run test:unit && npm run test:e2e",
+        "test": "npm run test:unit && npm run test:e2e && npm run test:web",
         "build:test": "tsc -p tsconfig.test.json",
         "test:unit": "npm run build:test && mocha --exit \"build-test/test/{common,main}/**/*.test.js\"",
-        "test:e2e": "npm run build && npm run build:test && mocha --exit \"build-test/test/e2e/**/*.test.js\""
+        "test:e2e": "npm run build && npm run build:test && mocha --exit \"build-test/test/e2e/**/*.test.js\"",
+        "build:web": "node scripts/build-web.mjs",
+        "serve:web": "npm run build:web && node scripts/serve-web.mjs",
+        "test:web": "npm run test:web:unit && npm run test:web:e2e",
+        "test:web:unit": "npm run build:test && npm run build:web && mocha --exit \"test/web/unit/**/*.test.mjs\"",
+        "test:web:e2e": "npm run build:web && mocha --exit \"test/web/e2e/**/*.test.mjs\""
     },
     "repository": "https://github.com/packed-vzw/Culturize",
     "keywords": [
@@ -57,7 +62,8 @@
         "playwright-core": "^1.66.0",
         "sinon": "^22.1.0",
         "typescript": "^6.0.3",
-        "typescript-eslint": "^8.76.0"
+        "typescript-eslint": "^8.76.0",
+        "yaml": "^2.9.1"
     },
     "overrides": {
         "mocha": {

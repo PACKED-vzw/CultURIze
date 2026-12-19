@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://avatars.githubusercontent.com; font-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'">
+    <meta name="referrer" content="no-referrer">
+    <link rel="stylesheet" href="css/reset.css">
+    <link rel="stylesheet" href="css/tokenlogin.css">
+    <link rel="stylesheet" href="css/web.css">
+    <link rel="icon" href="assets/logo-culturize-klein.png">
+    <title>Culturize - Sign in</title>
+</head>
+
+<body class="login-page">
+    <main>
+        <div class="box">
+            <header> <img src="assets/logo-culturize.png" alt="CultURIze" width="238" height="102">
+                <h1>Welcome</h1>
+            </header>
+            <form id="login-form">
+                <p class="sign-in-p">Get a <a href="https://github.com/settings/tokens/new?scopes=repo,workflow&amp;description=CultURIze"
+                        class="link" target="_blank" rel="noopener">Github access token</a> to sign in</p>
+                <p id="login-error-feedback">(feedback placeholder)</p>
+                <input class="input-form" id="github-pat" type="password" autocomplete="off" required
+                    placeholder="Enter access token">
+                <label class="remember"><input type="checkbox" id="remember"> Remember me on this computer</label>
+                <button id="validate_button" class="button" type="submit"><span>Sign in</span></button>
+            </form>
+            <p class="no-account">No GitHub account? <a class="link" href="https://github.com/join" target="_blank" rel="noopener">
+                    Create one!</a></p>
+            <p class="no-account">Safer: a <a class="link" href="https://github.com/settings/personal-access-tokens/new"
+                    target="_blank" rel="noopener">fine-grained token</a> for your repository only, with
+                <em>Contents</em> and <em>Workflows</em> read and write permissions.</p>
+        </div>
+    </main>
+    <footer>
+        <div class="footer-logos-div">
+            <a href="https://2018.summerofcode.be/culturize.html" target="_blank" rel="noopener" class="footer-logo"> <img
+                    src="assets/logo-osoc.svg" alt="logo-osoc" width="70" height="80"> </a>
+            <a href="https://github.com/PACKED-vzw/CultURIze" target="_blank" rel="noopener" class="footer-logo"> <img id="github"
+                    src="assets/logo-github.png" alt="logo-github" height="40"> </a>
+        </div>
+    </footer>
+    <script type="module" src="js/login.js"></script>
+</body>
+
+</html>

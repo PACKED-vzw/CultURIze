@@ -1,0 +1,126 @@
+# CultURIze link check: checks that every URL in the .htaccess and nginx_redirect.conf files of this
+# repository works. It runs after every change to those files, every Monday, and on demand (Actions tab).
+# Broken links are listed in the summary of the run, and the run fails so GitHub notifies you.
+#
+# Installed by the CultURIze web page, or by hand: put this file in .github/workflows/ of your repository.
+# More information: https://github.com/PACKED-vzw/CultURIze
+name: CultURIze link check
+
+on:
+  push:
+    paths:
+      - "**/.htaccess"
+      - "**/nginx_redirect.conf"
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check the URLs
+        shell: node {0}
+        env:
+          # Number of URLs that are checked at the same time
+          CONCURRENCY: "5"
+          # Seconds to wait for an answer
+          TIMEOUT: "20"
+        run: |
+          const fs = require("fs");
+          const path = require("path");
+
+          const concurrency = Number(process.env.CONCURRENCY) || 5;
+          const timeout = (Number(process.env.TIMEOUT) || 20) * 1000;
+          const names = new Set([".htaccess", "nginx_redirect.conf"]);
+
+          // Find the configuration files
+          function* walk(dir) {
+            for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
+              const file = path.join(dir, entry.name);
+              if (entry.isDirectory() && entry.name !== ".git" && entry.name !== "node_modules") {
+                yield* walk(file);
+              } else if (entry.isFile() && names.has(entry.name)) {
+                yield path.relative(".", file);
+              }
+            }
+          }
+
+          // Read the redirections: "RewriteRule path$ url [flags]" and "rewrite /path$ url redirect ;"
+          const links = [];
+          for (const file of walk(".")) {
+            fs.readFileSync(file, "utf8").split(/\r?\n/).forEach((text, i) => {
+              const match = text.match(/^\s*(RewriteRule|rewrite)\s+(\S+)\s+(\S+)/i);
+              if (!match) {
+                return;
+              }
+              const url = match[1].toLowerCase() === "rewriterule" ? match[3].replace(/\\%/g, "%") : match[3];
+              if (/^https?:\/\//i.test(url)) {
+                links.push({file, line: i + 1, source: match[2].replace(/^\/|\$$/g, ""), url});
+              }
+            });
+          }
+
+          async function check(url) {
+            const options = {redirect: "follow", headers: {"User-Agent": "CultURIze link check"}};
+            try {
+              let response = await fetch(url, {...options, method: "HEAD", signal: AbortSignal.timeout(timeout)});
+              if (response.status === 405 || response.status === 501) {
+                // Some servers do not answer HEAD requests
+                response = await fetch(url, {...options, method: "GET", signal: AbortSignal.timeout(timeout)});
+                await response.body?.cancel();
+              }
+              return response.ok ? null : `HTTP ${response.status}`;
+            } catch (error) {
+              const cause = error.cause && (error.cause.code || error.cause.message);
+              return error.name === "TimeoutError" ? "No answer" : cause || error.message;
+            }
+          }
+
+          (async () => {
+            // Every URL is checked once
+            const results = new Map();
+            const urls = [...new Set(links.map((link) => link.url))];
+            let next = 0;
+            await Promise.all(Array.from({length: concurrency}, async () => {
+              while (next < urls.length) {
+                const url = urls[next++];
+                results.set(url, await check(url));
+              }
+            }));
+
+            const broken = links.filter((link) => results.get(link.url) !== null);
+            const files = new Set(links.map((link) => link.file)).size;
+            const cell = (text) => String(text).replace(/[|\\`*_<>\[\]]/g, (c) => "\\" + c).replace(/\r?\n/g, " ");
+            let summary = "## CultURIze link check\n\n";
+            if (links.length === 0) {
+              summary += "No redirections found in .htaccess or nginx_redirect.conf files.\n";
+            } else {
+              summary += `Checked ${urls.length} URLs of ${links.length} redirections in ${files} files: ` +
+                (broken.length === 0 ? "all work. :white_check_mark:\n" : `**${broken.length} broken.** :x:\n`);
+            }
+            if (broken.length > 0) {
+              const shown = broken.slice(0, 1000);
+              summary += "\n| File | Line | Path | URL | Problem |\n| --- | --- | --- | --- | --- |\n" +
+                shown.map((l) => `| ${cell(l.file)} | ${l.line} | ${cell(l.source)} | ${cell(l.url)} | ${cell(results.get(l.url))} |`).join("\n") + "\n";
+              if (broken.length > shown.length) {
+                summary += `\nand ${broken.length - shown.length} more.\n`;
+              }
+              for (const l of broken.slice(0, 10)) {
+                console.log(`::error file=${l.file},line=${l.line}::${l.url}: ${results.get(l.url)}`);
+              }
+            }
+            console.log(summary);
+            if (process.env.GITHUB_STEP_SUMMARY) {
+              fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+            }
+            process.exitCode = broken.length > 0 ? 1 : 0;
+          })();

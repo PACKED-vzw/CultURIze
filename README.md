@@ -34,6 +34,34 @@ Make sure Git is installed and configured on your system, check [here](https://g
 
 Check out [the wiki](https://github.com/PACKED-vzw/CultURIze/wiki).
 
+### Web page
+
+CultURIze also runs as a web page, without installing anything: everything happens in the browser,
+which talks to GitHub directly. Sign in with a GitHub access token, choose your CSV file and upload.
+
+The web page doesn't check that the URLs work: browsers don't allow a page to do that for other
+websites. The **link check** does it in your repository instead: click *Install link check* on the
+page, or copy [culturize-link-check.yml](web/culturize-link-check.yml) to the `.github/workflows/`
+folder of your repository. GitHub then checks every URL in your `.htaccess` and `nginx_redirect.conf`
+files after each upload and every Monday, and emails you when links are broken. The results are in
+the *Actions* tab of your repository.
+
+Tokens: a classic token needs the `repo` scope, and `workflow` to install the link check. Safer is a
+fine-grained token for your repository only, with the *Contents* and *Workflows* read and write
+permissions. The token stays in the browser tab, unless you choose *Remember me*.
+
+#### Publishing the web page
+
+The [Web page workflow](.github/workflows/pages.yml) publishes `web/` on GitHub Pages. Enable it once in
+the settings of this repository: *Pages*, *Build and deployment*, source *GitHub Actions*.
+
+All GitHub Pages sites of an account share one web address (`<account>.github.io`), and with it the
+browser storage where a remembered token is kept. Give the page its own domain (for example
+`culturize.example.org`, in the same *Pages* settings) if other sites are published from the same
+account.
+
+To try the page locally: `npm run serve:web`, then open http://localhost:8080.
+
 ### For developers
 
 #### Requirements
@@ -67,9 +95,16 @@ Check out [the wiki](https://github.com/PACKED-vzw/CultURIze/wiki).
 
 ```bash
 npm run lint
-npm run test:unit   # needs git
-npm run test:e2e    # drives the real application, needs a display
-npm test            # both
+npm test               # everything below
+
+# Desktop application (src/, static/)
+npm run test:unit      # needs git
+npm run test:e2e       # drives the real application, needs a display
+
+# Web page (web/), the tests are in test/web/
+npm run test:web       # both below
+npm run test:web:unit  # conversion, GitHub client, link check workflow, same results as the desktop app
+npm run test:web:e2e   # drives the web page in Chromium, needs a display
 ```
 
 The tests never contact GitHub: the API is faked and git pushes to a local repository. On a machine
